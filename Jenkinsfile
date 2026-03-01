@@ -18,8 +18,8 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
-                docker build -t my-k8s-app:${BUILD_NUMBER} .
-                docker tag my-k8s-app:${BUILD_NUMBER} laxmi916/my-k8s-app:${BUILD_NUMBER}
+                docker build -t node-k8s-app:${BUILD_NUMBER} .
+                docker tag node-k8s-app:${BUILD_NUMBER} soumika649/node-k8s-app:${BUILD_NUMBER}
                 '''
             }
         }
