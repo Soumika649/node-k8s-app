@@ -1,28 +1,24 @@
 stages:
-  - build
+  - build_push
   - deploy
 
 variables:
-  IMAGE_TAG: $CI_PIPELINE_ID
-  DOCKER_USERNAME: $DOCKER_HUB_USERNAME
-  DOCKER_PASSWORD: $DOCKER_HUB_PASSWORD
-  KUBECONFIG: $KUBE_CONFIG
+  DOCKER_IMAGE: soumika649/my-k8s-app:latest
 
 build-image:
-  stage: build
+  stage: build_push
+  tags:
+    - local-runner
   script:
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - docker build -t $DOCKER_USERNAME/node-k8s-app:$IMAGE_TAG .
-    - docker push $DOCKER_USERNAME/node-k8s-app:$IMAGE_TAG
-    - docker tag $DOCKER_USERNAME/node-k8s-app:$IMAGE_TAG $DOCKER_USERNAME/node-k8s-app:latest
-    - docker push $DOCKER_USERNAME/node-k8s-app:latest
+    - docker build -t $DOCKER_IMAGE .
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
+    - docker push $DOCKER_IMAGE
 
 deploy-k8s:
   stage: deploy
+  tags:
+    - local-runner
   script:
-    - echo "$KUBECONFIG" > kubeconfig.yaml
-    - export KUBECONFIG=$PWD/kubeconfig.yaml
-    - minikube image load $DOCKER_USERNAME/node-k8s-app:$IMAGE_TAG
-    - kubectl apply -f k8s/deployment.yaml
-    - kubectl apply -f k8s/service.yaml
+    - minikube kubectl -- apply -f k8s/deployment.yaml
+    - minikube kubectl -- apply -f k8s/service.yaml
     - minikube service my-k8s-app-service --url
